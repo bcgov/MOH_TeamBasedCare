@@ -7,7 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency: ci-${github.ref}-dev
-    permissions: write-all
+    permissions:
+      contents: read
+      issues: write
     environment:
       name: dev
 
@@ -27,3 +29,15 @@ jobs:
           issue_title: DEV - ZAP Full Scan Report
           cmd_options: '-I'
           rules_file_name: '.zap/rules.tsv'
+
+      - name: Upload ZAP report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-dev-report
+          path: |
+            report_html.html
+            report_md.md
+            report_json.json
+          if-no-files-found: warn
+          retention-days: 30
